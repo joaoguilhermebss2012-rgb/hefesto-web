@@ -309,7 +309,8 @@
     mensagens: 'hefesto_mensagens_pendentes',
     vault: 'hefesto_vault_notas',
     rotinas: 'hefesto_rotinas',
-    captura: 'hefesto_captura'
+    captura: 'hefesto_captura',
+    painel: 'hefesto_painel'
   }
 
   let OWNER = null
@@ -559,8 +560,7 @@
     const rotinas = (rotRes.data || []).filter(r => rotinaHoje(r, agora))
     div.innerHTML = ''
 
-    div.appendChild(cabecalho('Agenda'))
-    div.insertAdjacentHTML('beforeend', '<div class="vz-mini">Eventos do Google aparecem aqui quando a agenda estiver conectada no PC.</div>')
+    await montarRotina(div)
 
     div.appendChild(cabecalho('Próximas tarefas'))
     if (tarefas.length) {
@@ -587,6 +587,54 @@
       document.getElementById('sug-nota').onclick = () => tab('nota')
       document.getElementById('sug-busca').onclick = () => tab('busca')
     }
+  }
+
+  async function montarRotina(div) {
+    div.appendChild(cabecalho('Rotina'))
+    const { data } = await sb.from(T.painel).select('*').maybeSingle()
+    if (!data) {
+      div.insertAdjacentHTML('beforeend', '<div class="vz-mini">Sem dados ainda. O PC atualiza a cada 15 min com o Hefesto aberto.</div>')
+      return
+    }
+    const d = data.dados || {}
+    const alertas = d.alertas || []
+    const agenda = d.agenda || []
+
+    const st = document.createElement('div'); st.className = 'ti'
+    st.style.cssText = 'flex-direction:column;align-items:flex-start;gap:4px'
+    st.innerHTML = `<div class="tt" style="color:${alertas.length ? '#e8b04a' : '#7ed492'}">${alertas.length ? `⚠️ ${alertas.length} pedem atenção` : '✅ Tudo ok'}</div>
+      <div class="td">Atualizado ${fmtQ(data.atualizado_em)}</div>`
+    div.appendChild(st)
+
+    alertas.forEach(a => {
+      const origem = a.tipo === 'gmail' ? 'Gmail' : 'WhatsApp'
+      const url = a.tipo === 'gmail' ? 'https://mail.google.com' : 'https://web.whatsapp.com'
+      div.appendChild(itemSimples(a.titulo, `${origem} · ${a.detalhe}`, () => window.open(url, '_blank')))
+    })
+
+    if (agenda.length) {
+      div.appendChild(cabecalho('Agenda de hoje', agenda.length))
+      agenda.forEach(e => div.appendChild(itemSimples(e.titulo || '(sem título)', hora(e.inicio) || 'dia inteiro')))
+    }
+
+    if ('Notification' in window && Notification.permission !== 'granted') {
+      const b = document.createElement('button'); b.className = 'ab mini'; b.style.alignSelf = 'flex-start'
+      b.textContent = 'Ativar avisos'; b.onclick = () => pedirAvisos(); div.appendChild(b)
+    }
+
+    if ((d.erros || []).length) div.insertAdjacentHTML('beforeend', `<div class="vz-mini">${d.erros.map(esc).join(' · ')}</div>`)
+    avisarNovos(alertas)
+  }
+
+  function avisarNovos(alertas) {
+    const chave = a => `${a.tipo}|${a.titulo}|${a.detalhe}`
+    let vistos = []
+    try { vistos = JSON.parse(localStorage.getItem('hefesto-rotina-vistos') || '[]') } catch (e) {}
+    const novos = alertas.filter(a => !vistos.includes(chave(a)))
+    if (novos.length && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('Hefesto · rotina', { body: novos.length === 1 ? novos[0].titulo : `${novos.length} itens novos (WhatsApp/Gmail)` })
+    }
+    localStorage.setItem('hefesto-rotina-vistos', JSON.stringify(alertas.map(chave).slice(0, 100)))
   }
 
   async function capturar() {
