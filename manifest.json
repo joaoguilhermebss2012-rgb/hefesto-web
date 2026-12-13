@@ -2,6 +2,7 @@
   "name": "Hefesto",
   "short_name": "Hefesto",
   "description": "Assistente do Segundo Cérebro do João Guilherme Barbosa",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
