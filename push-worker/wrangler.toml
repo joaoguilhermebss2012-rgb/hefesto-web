@@ -1,0 +1,14 @@
+name = "hefesto-push"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Onde as inscrições ficam guardadas
+[[kv_namespaces]]
+binding = "SUBS"
+id = "e1d1fa8eb82345af87592f0e23ff0eaf"
+
+# Gere com: npx web-push generate-vapid-keys
+# Prefira `wrangler secret put` a deixar as chaves neste arquivo.
+[vars]
+VAPID_SUBJECT = "mailto:joaoguilhermebss2012@gmail.com"
+VAPID_PUBLIC_KEY = "BABwrZRcKIYBvG0llmfdJGAaq9Pt6mSsfpAev2Eql4nop6PI26ysougKYamflwE4QLi2Mz5bsMQ9CQ-CpEfy1BE"

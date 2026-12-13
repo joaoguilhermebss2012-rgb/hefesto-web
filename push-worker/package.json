@@ -1,0 +1,17 @@
+{
+  "name": "push-worker",
+  "version": "1.0.0",
+  "description": "A PWA já mostra avisos **com o app aberto**. Para o aviso chegar com o app fechado (no iPhone e no Android), precisa deste Worker.",
+  "main": "worker.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1099,5 +1099,47 @@
   }
   document.getElementById('q-busca').addEventListener('keydown', e => { if (e.key === 'Enter') buscar() })
 </script>
+
+<script>
+  // ===== PUSH (Fase 7) =====
+  // Preencha url e ativo depois de publicar o Worker (veja push-worker/README.md).
+  // Sem isso, o app segue normal: avisos aparecem só com a tela aberta.
+  const PUSH = { url: 'https://hefesto-push.joaoguilhermebss2012.workers.dev', ativo: true }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {})
+  }
+
+  async function ativarPush() {
+    if (!PUSH.ativo || !PUSH.url) {
+      addMsg('Push com o app fechado ainda não está ligado. Passo a passo em push-worker/README.md.', 'ia')
+      return
+    }
+    if (!('PushManager' in window)) {
+      addMsg('Este navegador não suporta push. No iPhone, instale na Tela de Início (iOS 16.4+).', 'ia')
+      return
+    }
+    try {
+      const permissao = await Notification.requestPermission()
+      if (permissao !== 'granted') { addMsg('Avisos não permitidos.', 'ia'); return }
+
+      const reg = await navigator.serviceWorker.ready
+      const { chave } = await (await fetch(PUSH.url + '/chave')).json()
+      const inscricao = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: chave
+      })
+      const r = await fetch(PUSH.url + '/inscrever', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(inscricao)
+      })
+      const j = await r.json()
+      addMsg(j.ok ? 'Avisos no celular ativados. Vão chegar mesmo com o app fechado.' : 'Não consegui inscrever: ' + (j.erro || 'erro'), 'ia')
+    } catch (e) {
+      addMsg('Falha ao ativar push: ' + e.message, 'ia')
+    }
+  }
+</script>
 </body>
 </html>
