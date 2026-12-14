@@ -146,6 +146,24 @@
   .reator .a2 { inset: -4px; border: 1px dashed rgba(232,56,74,.35); border-top-color: transparent; animation-duration: 10s; animation-direction: reverse; }
   .reator.ocupado .anel { animation-duration: 1.2s; border-top-color: #4fd1c5; box-shadow: 0 0 10px rgba(79,209,197,.45); }
   @keyframes girar { to { transform: rotate(360deg); } }
+
+  /* ===== MOVIMENTO FLUIDO: abas, itens e botões entram com suavidade ===== */
+  .pnl.on { animation: pnlEntrar .42s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes pnlEntrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .ti, .pal-item { animation: itemEntrar .35s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes itemEntrar { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .tab { transition: color .25s ease, transform .25s cubic-bezier(.2,.7,.2,1), background .25s ease; }
+  .tab:active { transform: scale(.92); }
+  .ab, .btn, button { transition: transform .2s ease, background .25s ease, box-shadow .25s ease, opacity .2s ease; }
+  .ab:active, button:active { transform: scale(.96); }
+  .ab:hover, .btn:hover { box-shadow: 0 0 0 1px rgba(232,56,74,.35), 0 6px 18px rgba(200,30,44,.18); }
+  #msgs > * { animation: msgEntrar .32s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes msgEntrar { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
+  .reator .logo-h { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+  .reator:hover .logo-h { transform: scale(1.08); }
+  @media (prefers-reduced-motion: reduce) {
+    .pnl.on, .ti, .pal-item, #msgs > * { animation: none !important; }
+  }
   @media (prefers-reduced-motion: reduce) { .reator .anel { animation: none; } }
   .pal-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 16px; font-size: 14px; color: var(--czc); cursor: pointer; }
   .pal-item small { font-size: 11px; color: var(--cz); }
